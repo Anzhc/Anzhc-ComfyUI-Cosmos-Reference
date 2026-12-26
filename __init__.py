@@ -68,7 +68,9 @@ def select_reference_indices(n_ref, strength, device):
     return torch.arange(n_ref, device=device)
 
 
-def ref_kv_gated_attention_op(q_B_S_H_D, k_B_S_H_D, v_B_S_H_D, transformer_options=None):
+def ref_kv_gated_attention_op(q_B_S_H_D, k_B_S_H_D, v_B_S_H_D, transformer_options=None, **attn_kwargs):
+    if hasattr(q_B_S_H_D, "take") and hasattr(q_B_S_H_D, "peek"):
+        q_B_S_H_D, k_B_S_H_D, v_B_S_H_D = q_B_S_H_D.take(), k_B_S_H_D.take(), v_B_S_H_D.take()
     if transformer_options is None:
         transformer_options = {}
 
@@ -144,8 +146,8 @@ def ref_kv_gated_attention_op(q_B_S_H_D, k_B_S_H_D, v_B_S_H_D, transformer_optio
         in_q_shape[-2],
         skip_reshape=True,
         transformer_options=transformer_options,
+        **attn_kwargs,
     )
-
 
 def match_batch(ref, target_batch):
     ref_batch = ref.shape[0]
@@ -540,3 +542,4 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "CosmosReferenceConditioning": "Cosmos Reference Conditioning",
     "ApplyCosmosReferenceModelPatch": "Apply Cosmos Reference Model Patch",
 }
+
